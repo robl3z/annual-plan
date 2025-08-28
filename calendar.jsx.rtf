@@ -1,0 +1,739 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2822
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 import React, \{ useState, useRef \} from 'react';\
+import \{ \
+  ChevronLeft, \
+  ChevronRight, \
+  Calendar, \
+  Users, \
+  Target, \
+  TrendingUp, \
+  Building, \
+  Clock, \
+  Plus, \
+  Edit2, \
+  Trash2, \
+  Eye, \
+  X, \
+  Save, \
+  Filter,\
+  Link,\
+  MapPin,\
+  Flag\
+\} from 'lucide-react';\
+\
+const StrategicCalendarApp = () => \{\
+  const [currentView, setCurrentView] = useState('3month');\
+  const [currentDate, setCurrentDate] = useState(new Date());\
+  const [events, setEvents] = useState([]);\
+  const [filteredEventTypes, setFilteredEventTypes] = useState([]);\
+  const [showModal, setShowModal] = useState(false);\
+  const [modalType, setModalType] = useState(''); // 'add', 'edit', 'view'\
+  const [selectedEvent, setSelectedEvent] = useState(null);\
+  const [showFilters, setShowFilters] = useState(false);\
+  const scrollRef = useRef(null);\
+\
+  // Updated event types\
+  const eventTypes = \{\
+    'mbr': \{ \
+      color: 'bg-blue-500', \
+      textColor: 'text-blue-700',\
+      bgLight: 'bg-blue-50',\
+      name: 'MBR',\
+      icon: TrendingUp\
+    \},\
+    'bod-meeting': \{ \
+      color: 'bg-red-500', \
+      textColor: 'text-red-700',\
+      bgLight: 'bg-red-50',\
+      name: 'BoD Meeting',\
+      icon: Users\
+    \},\
+    'strategic-planning': \{ \
+      color: 'bg-green-500', \
+      textColor: 'text-green-700',\
+      bgLight: 'bg-green-50',\
+      name: 'Strategic Planning',\
+      icon: Target\
+    \},\
+    'all-hands': \{ \
+      color: 'bg-orange-500', \
+      textColor: 'text-orange-700',\
+      bgLight: 'bg-orange-50',\
+      name: 'All Hands',\
+      icon: Building\
+    \},\
+    'budget-planning': \{ \
+      color: 'bg-purple-500', \
+      textColor: 'text-purple-700',\
+      bgLight: 'bg-purple-50',\
+      name: 'Budget Planning',\
+      icon: Target\
+    \}\
+  \};\
+\
+  // US and Philippines holidays for 2025\
+  const holidays = \{\
+    // US Holidays\
+    '2025-01-01': \{ name: "New Year's Day", country: 'US', flag: '\uc0\u55356 \u56826 \u55356 \u56824 ' \},\
+    '2025-01-20': \{ name: "Martin Luther King Jr. Day", country: 'US', flag: '\uc0\u55356 \u56826 \u55356 \u56824 ' \},\
+    '2025-02-17': \{ name: "Presidents' Day", country: 'US', flag: '\uc0\u55356 \u56826 \u55356 \u56824 ' \},\
+    '2025-05-26': \{ name: "Memorial Day", country: 'US', flag: '\uc0\u55356 \u56826 \u55356 \u56824 ' \},\
+    '2025-07-04': \{ name: "Independence Day", country: 'US', flag: '\uc0\u55356 \u56826 \u55356 \u56824 ' \},\
+    '2025-09-01': \{ name: "Labor Day", country: 'US', flag: '\uc0\u55356 \u56826 \u55356 \u56824 ' \},\
+    '2025-10-13': \{ name: "Columbus Day", country: 'US', flag: '\uc0\u55356 \u56826 \u55356 \u56824 ' \},\
+    '2025-11-11': \{ name: "Veterans Day", country: 'US', flag: '\uc0\u55356 \u56826 \u55356 \u56824 ' \},\
+    '2025-11-27': \{ name: "Thanksgiving", country: 'US', flag: '\uc0\u55356 \u56826 \u55356 \u56824 ' \},\
+    '2025-12-25': \{ name: "Christmas Day", country: 'US', flag: '\uc0\u55356 \u56826 \u55356 \u56824 ' \},\
+    \
+    // Philippines Holidays\
+    '2025-02-25': \{ name: "EDSA People Power Revolution", country: 'PH', flag: '\uc0\u55356 \u56821 \u55356 \u56813 ' \},\
+    '2025-04-09': \{ name: "Araw ng Kagitingan", country: 'PH', flag: '\uc0\u55356 \u56821 \u55356 \u56813 ' \},\
+    '2025-05-01': \{ name: "Labor Day", country: 'PH', flag: '\uc0\u55356 \u56821 \u55356 \u56813 ' \},\
+    '2025-06-12': \{ name: "Independence Day", country: 'PH', flag: '\uc0\u55356 \u56821 \u55356 \u56813 ' \},\
+    '2025-08-21': \{ name: "Ninoy Aquino Day", country: 'PH', flag: '\uc0\u55356 \u56821 \u55356 \u56813 ' \},\
+    '2025-08-25': \{ name: "National Heroes Day", country: 'PH', flag: '\uc0\u55356 \u56821 \u55356 \u56813 ' \},\
+    '2025-11-30': \{ name: "Bonifacio Day", country: 'PH', flag: '\uc0\u55356 \u56821 \u55356 \u56813 ' \},\
+    '2025-12-30': \{ name: "Rizal Day", country: 'PH', flag: '\uc0\u55356 \u56821 \u55356 \u56813 ' \}\
+  \};\
+\
+  // Initial sample events with enhanced data\
+  const initialEvents = [\
+    \{\
+      id: 1,\
+      title: 'January MBR',\
+      date: '2025-01-15',\
+      type: 'mbr',\
+      duration: '2h',\
+      purpose: 'Review monthly performance metrics and discuss key initiatives',\
+      targetAudience: 'Senior Leadership Team',\
+      targetParticipants: 'C-Suite, VPs, Directors',\
+      referenceLink: 'https://company.com/docs/mbr-template'\
+    \},\
+    \{\
+      id: 2,\
+      title: 'Q1 Strategic Planning Session',\
+      date: '2025-01-25',\
+      type: 'strategic-planning',\
+      duration: '4h',\
+      purpose: 'Define strategic objectives and key results for Q1',\
+      targetAudience: 'Leadership Team',\
+      targetParticipants: 'C-Suite, Department Heads',\
+      referenceLink: 'https://company.com/docs/strategic-planning'\
+    \},\
+    \{\
+      id: 3,\
+      title: 'Board Meeting Q1',\
+      date: '2025-02-28',\
+      type: 'bod-meeting',\
+      duration: '3h',\
+      purpose: 'Quarterly board review and governance oversight',\
+      targetAudience: 'Board of Directors',\
+      targetParticipants: 'Board Members, CEO, CFO',\
+      referenceLink: 'https://company.com/docs/board-materials'\
+    \}\
+  ];\
+\
+  // Initialize events on first render\
+  React.useEffect(() => \{\
+    if (events.length === 0) \{\
+      setEvents(initialEvents);\
+    \}\
+  \}, []);\
+\
+  const viewOptions = [\
+    \{ key: '1month', label: '1 Month', months: 1 \},\
+    \{ key: '3month', label: '3 Months', months: 3 \},\
+    \{ key: '6month', label: '6 Months', months: 6 \},\
+    \{ key: '12month', label: '12 Months', months: 12 \}\
+  ];\
+\
+  const [eventForm, setEventForm] = useState(\{\
+    title: '',\
+    date: '',\
+    type: 'mbr',\
+    duration: '',\
+    purpose: '',\
+    targetAudience: '',\
+    targetParticipants: '',\
+    referenceLink: ''\
+  \});\
+\
+  const resetForm = () => \{\
+    setEventForm(\{\
+      title: '',\
+      date: '',\
+      type: 'mbr',\
+      duration: '',\
+      purpose: '',\
+      targetAudience: '',\
+      targetParticipants: '',\
+      referenceLink: ''\
+    \});\
+  \};\
+\
+  const openModal = (type, event = null) => \{\
+    setModalType(type);\
+    setSelectedEvent(event);\
+    if (type === 'add') \{\
+      resetForm();\
+    \} else if (type === 'edit' && event) \{\
+      setEventForm(\{ ...event \});\
+    \}\
+    setShowModal(true);\
+  \};\
+\
+  const closeModal = () => \{\
+    setShowModal(false);\
+    setSelectedEvent(null);\
+    resetForm();\
+  \};\
+\
+  const handleSaveEvent = () => \{\
+    if (modalType === 'add') \{\
+      const newEvent = \{\
+        ...eventForm,\
+        id: Math.max(...events.map(e => e.id), 0) + 1\
+      \};\
+      setEvents([...events, newEvent]);\
+    \} else if (modalType === 'edit') \{\
+      setEvents(events.map(e => e.id === selectedEvent.id ? \{ ...eventForm, id: selectedEvent.id \} : e));\
+    \}\
+    closeModal();\
+  \};\
+\
+  const handleDeleteEvent = (eventId) => \{\
+    setEvents(events.filter(e => e.id !== eventId));\
+    closeModal();\
+  \};\
+\
+  const getFilteredEvents = () => \{\
+    if (filteredEventTypes.length === 0) return events;\
+    return events.filter(event => filteredEventTypes.includes(event.type));\
+  \};\
+\
+  const toggleEventTypeFilter = (eventType) => \{\
+    setFilteredEventTypes(prev => \
+      prev.includes(eventType) \
+        ? prev.filter(t => t !== eventType)\
+        : [...prev, eventType]\
+    );\
+  \};\
+\
+  const getMonthsToShow = () => \{\
+    const selectedView = viewOptions.find(v => v.key === currentView);\
+    const months = [];\
+    const startDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);\
+    \
+    for (let i = 0; i < selectedView.months; i++) \{\
+      const monthDate = new Date(startDate.getFullYear(), startDate.getMonth() + i, 1);\
+      months.push(monthDate);\
+    \}\
+    return months;\
+  \};\
+\
+  const getEventsForMonth = (monthDate) => \{\
+    const year = monthDate.getFullYear();\
+    const month = monthDate.getMonth();\
+    \
+    return getFilteredEvents().filter(event => \{\
+      const eventDate = new Date(event.date);\
+      return eventDate.getFullYear() === year && eventDate.getMonth() === month;\
+    \});\
+  \};\
+\
+  const getHolidaysForMonth = (monthDate) => \{\
+    const year = monthDate.getFullYear();\
+    const month = monthDate.getMonth();\
+    \
+    return Object.entries(holidays).filter(([dateKey, holiday]) => \{\
+      const holidayDate = new Date(dateKey);\
+      return holidayDate.getFullYear() === year && holidayDate.getMonth() === month;\
+    \}).map(([dateKey, holiday]) => (\{\
+      ...holiday,\
+      date: dateKey\
+    \}));\
+  \};\
+\
+  const getDaysInMonth = (date) => \{\
+    return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();\
+  \};\
+\
+  const getFirstDayOfMonth = (date) => \{\
+    return new Date(date.getFullYear(), date.getMonth(), 1).getDay();\
+  \};\
+\
+  const formatDate = (dateStr) => \{\
+    const date = new Date(dateStr);\
+    return date.getDate();\
+  \};\
+\
+  const scrollLeft = () => \{\
+    if (scrollRef.current) \{\
+      scrollRef.current.scrollBy(\{ left: -300, behavior: 'smooth' \});\
+    \}\
+  \};\
+\
+  const scrollRight = () => \{\
+    if (scrollRef.current) \{\
+      scrollRef.current.scrollBy(\{ left: 300, behavior: 'smooth' \});\
+    \}\
+  \};\
+\
+  const navigateMonth = (direction) => \{\
+    const newDate = new Date(currentDate);\
+    newDate.setMonth(currentDate.getMonth() + direction);\
+    setCurrentDate(newDate);\
+  \};\
+\
+  return (\
+    <div className="w-full max-w-full mx-auto bg-white rounded-lg shadow-lg overflow-hidden">\
+      \{/* Header */\}\
+      <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-6">\
+        <div className="flex items-center justify-between mb-4">\
+          <div className="flex items-center gap-3">\
+            <Calendar className="w-8 h-8" />\
+            <h1 className="text-2xl font-bold">Strategic Calendar</h1>\
+          </div>\
+          <div className="flex items-center gap-4">\
+            <button\
+              onClick=\{() => openModal('add')\}\
+              className="flex items-center gap-2 px-4 py-2 bg-white text-blue-600 rounded-lg font-semibold hover:bg-blue-50 transition-colors"\
+            >\
+              <Plus className="w-4 h-4" />\
+              Add Event\
+            </button>\
+            <div className="flex items-center gap-2">\
+              <button \
+                onClick=\{() => navigateMonth(-1)\}\
+                className="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors"\
+              >\
+                <ChevronLeft className="w-5 h-5" />\
+              </button>\
+              <span className="text-lg font-medium px-4">\
+                \{currentDate.toLocaleDateString('en-US', \{ year: 'numeric', month: 'long' \})\}\
+              </span>\
+              <button \
+                onClick=\{() => navigateMonth(1)\}\
+                className="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors"\
+              >\
+                <ChevronRight className="w-5 h-5" />\
+              </button>\
+            </div>\
+          </div>\
+        </div>\
+        \
+        \{/* View Selector */\}\
+        <div className="flex gap-2">\
+          \{viewOptions.map(option => (\
+            <button\
+              key=\{option.key\}\
+              onClick=\{() => setCurrentView(option.key)\}\
+              className=\{`px-4 py-2 rounded-lg transition-colors $\{\
+                currentView === option.key \
+                  ? 'bg-white text-blue-600 font-semibold' \
+                  : 'bg-white/10 hover:bg-white/20'\
+              \}`\}\
+            >\
+              \{option.label\}\
+            </button>\
+          ))\}\
+        </div>\
+      </div>\
+\
+      \{/* Legend and Filters */\}\
+      <div className="p-4 bg-gray-50 border-b">\
+        <div className="flex items-center justify-between mb-2">\
+          <h3 className="font-semibold text-gray-700">Event Types & Filters</h3>\
+          <div className="flex gap-2">\
+            <button \
+              onClick=\{() => setShowFilters(!showFilters)\}\
+              className="flex items-center gap-2 px-3 py-2 bg-gray-200 hover:bg-gray-300 rounded-lg text-sm"\
+            >\
+              <Filter className="w-4 h-4" />\
+              Filter\
+            </button>\
+            <button onClick=\{scrollLeft\} className="p-2 rounded-lg bg-gray-200 hover:bg-gray-300">\
+              <ChevronLeft className="w-4 h-4" />\
+            </button>\
+            <button onClick=\{scrollRight\} className="p-2 rounded-lg bg-gray-200 hover:bg-gray-300">\
+              <ChevronRight className="w-4 h-4" />\
+            </button>\
+          </div>\
+        </div>\
+        \
+        <div className="flex flex-wrap gap-4 mb-2">\
+          \{Object.entries(eventTypes).map(([key, type]) => \{\
+            const IconComponent = type.icon;\
+            const isFiltered = filteredEventTypes.includes(key);\
+            return (\
+              <button\
+                key=\{key\}\
+                onClick=\{() => showFilters && toggleEventTypeFilter(key)\}\
+                className=\{`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors $\{\
+                  showFilters \
+                    ? isFiltered \
+                      ? 'bg-blue-100 border-2 border-blue-400' \
+                      : 'bg-white border-2 border-gray-200 hover:border-gray-300'\
+                    : 'bg-transparent'\
+                \}`\}\
+              >\
+                <div className=\{`w-3 h-3 rounded-full $\{type.color\}`\}></div>\
+                <IconComponent className="w-4 h-4 text-gray-600" />\
+                <span className="text-sm text-gray-600">\{type.name\}</span>\
+              </button>\
+            );\
+          \})\}\
+        </div>\
+        \
+        \{filteredEventTypes.length > 0 && (\
+          <div className="text-sm text-blue-600">\
+            Showing \{filteredEventTypes.length\} event type(s) \'95 \
+            <button \
+              onClick=\{() => setFilteredEventTypes([])\}\
+              className="ml-2 underline hover:no-underline"\
+            >\
+              Clear filters\
+            </button>\
+          </div>\
+        )\}\
+      </div>\
+\
+      \{/* Calendar Grid */\}\
+      <div className="p-4">\
+        <div ref=\{scrollRef\} className="overflow-x-auto scrollbar-thin scrollbar-thumb-gray-300">\
+          <div className="flex gap-6" style=\{\{ minWidth: `$\{getMonthsToShow().length * 320\}px` \}\}>\
+            \{getMonthsToShow().map((monthDate, monthIndex) => \{\
+              const monthEvents = getEventsForMonth(monthDate);\
+              const monthHolidays = getHolidaysForMonth(monthDate);\
+              const daysInMonth = getDaysInMonth(monthDate);\
+              const firstDay = getFirstDayOfMonth(monthDate);\
+              const monthName = monthDate.toLocaleDateString('en-US', \{ month: 'long', year: 'numeric' \});\
+\
+              return (\
+                <div key=\{monthIndex\} className="flex-shrink-0 w-80">\
+                  <h3 className="text-lg font-semibold mb-4 text-gray-800 text-center">\
+                    \{monthName\}\
+                  </h3>\
+                  \
+                  \{/* Month Calendar Grid */\}\
+                  <div className="bg-white border rounded-lg p-4 shadow-sm">\
+                    \{/* Day headers */\}\
+                    <div className="grid grid-cols-7 gap-1 mb-2">\
+                      \{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (\
+                        <div key=\{day\} className="text-center text-xs font-medium text-gray-500 p-2">\
+                          \{day\}\
+                        </div>\
+                      ))\}\
+                    </div>\
+                    \
+                    \{/* Calendar days */\}\
+                    <div className="grid grid-cols-7 gap-1">\
+                      \{/* Empty cells for days before month starts */\}\
+                      \{Array.from(\{ length: firstDay \}).map((_, i) => (\
+                        <div key=\{`empty-$\{i\}`\} className="h-8"></div>\
+                      ))\}\
+                      \
+                      \{/* Days of the month */\}\
+                      \{Array.from(\{ length: daysInMonth \}).map((_, dayIndex) => \{\
+                        const day = dayIndex + 1;\
+                        const dayEvents = monthEvents.filter(event => \
+                          formatDate(event.date) === day\
+                        );\
+                        const dayHolidays = monthHolidays.filter(holiday => \
+                          formatDate(holiday.date) === day\
+                        );\
+                        \
+                        return (\
+                          <div key=\{day\} className="relative h-8 flex items-center justify-center text-sm">\
+                            <span className=\{`$\{dayEvents.length > 0 || dayHolidays.length > 0 ? 'font-semibold' : ''\} $\{dayHolidays.length > 0 ? 'text-red-600' : ''\}`\}>\
+                              \{day\}\
+                            </span>\
+                            \{dayEvents.length > 0 && (\
+                              <div className="absolute -bottom-1 w-1 h-1 bg-blue-500 rounded-full"></div>\
+                            )\}\
+                            \{dayHolidays.length > 0 && (\
+                              <div className="absolute -top-1 -right-1 text-xs">\uc0\u55356 \u57225 </div>\
+                            )\}\
+                          </div>\
+                        );\
+                      \})\}\
+                    </div>\
+                  </div>\
+                  \
+                  \{/* Holidays for this month */\}\
+                  \{monthHolidays.length > 0 && (\
+                    <div className="mt-4">\
+                      <h4 className="text-sm font-semibold text-gray-700 mb-2">Holidays</h4>\
+                      <div className="space-y-1">\
+                        \{monthHolidays.map((holiday, idx) => (\
+                          <div key=\{idx\} className="flex items-center gap-2 p-2 bg-red-50 border-l-4 border-red-400 rounded-r-lg">\
+                            <span className="text-lg">\{holiday.flag\}</span>\
+                            <div className="flex-1 min-w-0">\
+                              <div className="text-sm font-medium text-red-700">\{holiday.name\}</div>\
+                              <div className="text-xs text-gray-600">\
+                                \{new Date(holiday.date).toLocaleDateString('en-US', \{ month: 'short', day: 'numeric' \})\}\
+                              </div>\
+                            </div>\
+                          </div>\
+                        ))\}\
+                      </div>\
+                    </div>\
+                  )\}\
+                  \
+                  \{/* Events for this month */\}\
+                  <div className="mt-4 space-y-2">\
+                    \{monthEvents.map(event => \{\
+                      const eventType = eventTypes[event.type];\
+                      const IconComponent = eventType.icon;\
+                      \
+                      return (\
+                        <div \
+                          key=\{event.id\}\
+                          className=\{`$\{eventType.bgLight\} border-l-4 $\{eventType.color.replace('bg-', 'border-')\} p-3 rounded-r-lg`\}\
+                        >\
+                          <div className="flex items-start justify-between">\
+                            <div className="flex items-start gap-3 flex-1 min-w-0">\
+                              <IconComponent className=\{`w-4 h-4 mt-0.5 $\{eventType.textColor\}`\} />\
+                              <div className="flex-1 min-w-0">\
+                                <h4 className=\{`font-medium $\{eventType.textColor\} text-sm`\}>\
+                                  \{event.title\}\
+                                </h4>\
+                                <div className="flex items-center gap-2 mt-1 text-xs text-gray-600">\
+                                  <span>\{new Date(event.date).toLocaleDateString('en-US', \{ \
+                                    month: 'short', \
+                                    day: 'numeric' \
+                                  \})\}</span>\
+                                  <Clock className="w-3 h-3" />\
+                                  <span>\{event.duration\}</span>\
+                                </div>\
+                              </div>\
+                            </div>\
+                            <div className="flex items-center gap-1 ml-2">\
+                              <button\
+                                onClick=\{() => openModal('view', event)\}\
+                                className="p-1 text-gray-500 hover:text-blue-600 rounded"\
+                              >\
+                                <Eye className="w-4 h-4" />\
+                              </button>\
+                              <button\
+                                onClick=\{() => openModal('edit', event)\}\
+                                className="p-1 text-gray-500 hover:text-green-600 rounded"\
+                              >\
+                                <Edit2 className="w-4 h-4" />\
+                              </button>\
+                              <button\
+                                onClick=\{() => handleDeleteEvent(event.id)\}\
+                                className="p-1 text-gray-500 hover:text-red-600 rounded"\
+                              >\
+                                <Trash2 className="w-4 h-4" />\
+                              </button>\
+                            </div>\
+                          </div>\
+                        </div>\
+                      );\
+                    \})\}\
+                  </div>\
+                </div>\
+              );\
+            \})\}\
+          </div>\
+        </div>\
+      </div>\
+\
+      \{/* Modal */\}\
+      \{showModal && (\
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">\
+          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">\
+            <div className="p-6">\
+              <div className="flex items-center justify-between mb-6">\
+                <h2 className="text-xl font-semibold">\
+                  \{modalType === 'add' && 'Add New Event'\}\
+                  \{modalType === 'edit' && 'Edit Event'\}\
+                  \{modalType === 'view' && 'Event Details'\}\
+                </h2>\
+                <button \
+                  onClick=\{closeModal\}\
+                  className="p-2 text-gray-500 hover:text-gray-700 rounded-lg hover:bg-gray-100"\
+                >\
+                  <X className="w-5 h-5" />\
+                </button>\
+              </div>\
+\
+              \{modalType === 'view' && selectedEvent ? (\
+                <div className="space-y-4">\
+                  <div>\
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>\
+                    <p className="text-gray-900">\{selectedEvent.title\}</p>\
+                  </div>\
+                  <div className="grid grid-cols-2 gap-4">\
+                    <div>\
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>\
+                      <p className="text-gray-900">\{new Date(selectedEvent.date).toLocaleDateString('en-US', \{ \
+                        weekday: 'long', \
+                        year: 'numeric', \
+                        month: 'long', \
+                        day: 'numeric' \
+                      \})\}</p>\
+                    </div>\
+                    <div>\
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Duration</label>\
+                      <p className="text-gray-900">\{selectedEvent.duration\}</p>\
+                    </div>\
+                  </div>\
+                  <div>\
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Type</label>\
+                    <p className="text-gray-900">\{eventTypes[selectedEvent.type].name\}</p>\
+                  </div>\
+                  <div>\
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Purpose</label>\
+                    <p className="text-gray-900">\{selectedEvent.purpose\}</p>\
+                  </div>\
+                  <div>\
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Target Audience</label>\
+                    <p className="text-gray-900">\{selectedEvent.targetAudience\}</p>\
+                  </div>\
+                  <div>\
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Target Participants</label>\
+                    <p className="text-gray-900">\{selectedEvent.targetParticipants\}</p>\
+                  </div>\
+                  \{selectedEvent.referenceLink && (\
+                    <div>\
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Reference Link</label>\
+                      <a \
+                        href=\{selectedEvent.referenceLink\} \
+                        target="_blank" \
+                        rel="noopener noreferrer"\
+                        className="text-blue-600 hover:text-blue-800 underline flex items-center gap-1"\
+                      >\
+                        <Link className="w-4 h-4" />\
+                        \{selectedEvent.referenceLink\}\
+                      </a>\
+                    </div>\
+                  )\}\
+                </div>\
+              ) : (\
+                <form className="space-y-4">\
+                  <div>\
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>\
+                    <input\
+                      type="text"\
+                      value=\{eventForm.title\}\
+                      onChange=\{(e) => setEventForm(\{...eventForm, title: e.target.value\})\}\
+                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"\
+                      placeholder="Enter event title"\
+                    />\
+                  </div>\
+                  \
+                  <div className="grid grid-cols-2 gap-4">\
+                    <div>\
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>\
+                      <input\
+                        type="date"\
+                        value=\{eventForm.date\}\
+                        onChange=\{(e) => setEventForm(\{...eventForm, date: e.target.value\})\}\
+                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"\
+                      />\
+                    </div>\
+                    <div>\
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Duration</label>\
+                      <input\
+                        type="text"\
+                        value=\{eventForm.duration\}\
+                        onChange=\{(e) => setEventForm(\{...eventForm, duration: e.target.value\})\}\
+                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"\
+                        placeholder="e.g., 2h, 1.5h"\
+                      />\
+                    </div>\
+                  </div>\
+                  \
+                  <div>\
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Type</label>\
+                    <select\
+                      value=\{eventForm.type\}\
+                      onChange=\{(e) => setEventForm(\{...eventForm, type: e.target.value\})\}\
+                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"\
+                    >\
+                      \{Object.entries(eventTypes).map(([key, type]) => (\
+                        <option key=\{key\} value=\{key\}>\{type.name\}</option>\
+                      ))\}\
+                    </select>\
+                  </div>\
+                  \
+                  <div>\
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Purpose</label>\
+                    <textarea\
+                      value=\{eventForm.purpose\}\
+                      onChange=\{(e) => setEventForm(\{...eventForm, purpose: e.target.value\})\}\
+                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"\
+                      rows="3"\
+                      placeholder="Describe the purpose of this meeting"\
+                    />\
+                  </div>\
+                  \
+                  <div>\
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Target Audience</label>\
+                    <input\
+                      type="text"\
+                      value=\{eventForm.targetAudience\}\
+                      onChange=\{(e) => setEventForm(\{...eventForm, targetAudience: e.target.value\})\}\
+                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"\
+                      placeholder="e.g., Senior Leadership Team"\
+                    />\
+                  </div>\
+                  \
+                  <div>\
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Target Participants</label>\
+                    <input\
+                      type="text"\
+                      value=\{eventForm.targetParticipants\}\
+                      onChange=\{(e) => setEventForm(\{...eventForm, targetParticipants: e.target.value\})\}\
+                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"\
+                      placeholder="e.g., C-Suite, VPs, Directors"\
+                    />\
+                  </div>\
+                  \
+                  <div>\
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Reference Link</label>\
+                    <input\
+                      type="url"\
+                      value=\{eventForm.referenceLink\}\
+                      onChange=\{(e) => setEventForm(\{...eventForm, referenceLink: e.target.value\})\}\
+                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"\
+                      placeholder="https://..."\
+                    />\
+                  </div>\
+                </form>\
+              )\}\
+\
+              \{modalType !== 'view' && (\
+                <div className="flex gap-3 mt-6">\
+                  <button\
+                    onClick=\{handleSaveEvent\}\
+                    className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"\
+                  >\
+                    <Save className="w-4 h-4" />\
+                    Save Event\
+                  </button>\
+                  <button\
+                    onClick=\{closeModal\}\
+                    className="px-6 py-2 text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 transition-colors"\
+                  >\
+                    Cancel\
+                  </button>\
+                </div>\
+              )\}\
+            </div>\
+          </div>\
+        </div>\
+      )\}\
+    </div>\
+  );\
+\};\
+\
+export default StrategicCalendarApp;}
